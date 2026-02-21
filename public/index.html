@@ -5,9 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cards Against Humanity Online</title>
   <link rel="stylesheet" href="/css/style.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Public+Sans:wght@500;800&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Lora:ital,wght@0,400;0,500;1,400&family=Comic+Neue:wght@700&family=Rubik+Glitch&family=Silkscreen&display=swap" rel="stylesheet">
 </head>
-<body>
+<body data-theme="1">
+  <!-- Theme Switcher -->
+  <div id="theme-switcher">
+    <select id="theme-select" title="Change Theme">
+      <option value="1">Theme 1: Neo-Brutalist</option>
+      <option value="2">Theme 2: Macabre Elegance</option>
+      <option value="3">Theme 3: Hyper-Pop Y2K</option>
+    </select>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast-container"></div>
 
@@ -31,6 +40,10 @@
             <span class="btn-icon">+</span>
           </button>
           
+          <div class="divider">
+            <span>OR</span>
+          </div>
+
           <div class="join-section">
             <div class="input-group">
               <label for="lobby-code-input">Lobby Code</label>

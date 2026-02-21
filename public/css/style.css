@@ -236,7 +236,39 @@ body {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  margin-top: 2rem;
+  margin-top: 4.5rem;
+}
+
+#create-lobby-btn {
+  height: 3.5rem;
+  width: 100%;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  text-align: center;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.875rem;
+  letter-spacing: 2px;
+  margin-top: 1.25rem;
+  margin-bottom: -1rem;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-bottom: 2px solid var(--bg-tertiary);
+}
+
+.divider::before {
+  margin-right: 1em;
+}
+
+.divider::after {
+  margin-left: 1em;
 }
 
 .join-section {
@@ -1243,3 +1275,319 @@ body {
   opacity: 0.5;
   pointer-events: none;
 }
+/* ========================================================= */
+/* THEME SWITCHER OVERRIDES */
+/* ========================================================= */
+
+/* Theme Switcher Widget */
+#theme-switcher {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+}
+#theme-select {
+  padding: 8px 12px;
+  font-family: inherit;
+  font-size: 0.9rem;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  border: 2px solid var(--text-primary);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  outline: none;
+}
+body {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* THEME 1: NEO-BRUTALIST (DEFAULT) */
+body[data-theme="1"] {
+  --bg-primary: #ffe45e;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f0f0f0;
+  --text-primary: #000000;
+  --text-secondary: #000000;
+  --text-muted: #333333;
+  --accent: #ff5722;
+  --accent-hover: #e64a19;
+  --card-white: #ffffff;
+  --card-black: #000000;
+  
+  --border-radius: 12px;
+  --shadow-sm: 4px 4px 0px #000000;
+  --shadow-md: 6px 6px 0px #000000;
+  --shadow-lg: 10px 10px 0px #000000;
+  
+  font-family: 'Public Sans', sans-serif;
+  font-weight: 500;
+}
+
+body[data-theme="1"] h1, 
+body[data-theme="1"] h2, 
+body[data-theme="1"] h3,
+body[data-theme="1"] .btn {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+}
+
+body[data-theme="1"] .logo {
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: #000;
+  text-shadow: 4px 4px 0px #fff, 8px 8px 0px #000;
+}
+
+body[data-theme="1"] .btn,
+body[data-theme="1"] .card,
+body[data-theme="1"] .player-item,
+body[data-theme="1"] input,
+body[data-theme="1"] .scoreboard,
+body[data-theme="1"] .modal,
+body[data-theme="1"] .toast {
+  border: 4px solid #000000;
+  box-shadow: var(--shadow-md);
+}
+
+body[data-theme="1"] .btn-primary {
+  background: var(--card-white);
+  color: #000;
+}
+
+body[data-theme="1"] .btn-primary:hover {
+  background: var(--accent);
+  color: #fff;
+  transform: translate(-4px, -4px);
+  box-shadow: 10px 10px 0px #000;
+}
+
+body[data-theme="1"] .card.white-card.selected {
+  background: var(--accent);
+  color: var(--card-white);
+}
+
+body[data-theme="1"] #theme-select {
+  color: #000;
+  font-family: 'Bricolage Grotesque';
+  border: 4px solid #000;
+  box-shadow: 4px 4px 0px #000;
+}
+
+body[data-theme="1"] .divider { color: #000; font-weight: 800; font-family: 'Bricolage Grotesque'; }
+body[data-theme="1"] .divider::before, body[data-theme="1"] .divider::after { border-bottom: 4px solid #000; }
+
+/* THEME 2: MACABRE ELEGANCE */
+body[data-theme="2"] {
+  --bg-primary: #050505;
+  --bg-secondary: #111111;
+  --bg-tertiary: rgba(220, 215, 206, 0.05);
+  --text-primary: #dcd7ce;
+  --text-secondary: rgba(220, 215, 206, 0.7);
+  --text-muted: rgba(220, 215, 206, 0.4);
+  --accent: #800000;
+  --accent-hover: #a00000;
+  --card-white: #e8e4db;
+  --card-black: #111111;
+  
+  --border-radius: 4px;
+  --shadow-sm: 0 5px 15px rgba(0,0,0,0.5);
+  --shadow-md: 0 10px 30px rgba(0,0,0,0.8);
+  --shadow-lg: 0 20px 50px rgba(0,0,0,0.9);
+  
+  font-family: 'Lora', serif;
+  font-weight: 300;
+  background-image: radial-gradient(circle at center, rgba(128, 0, 0, 0.05) 0%, transparent 70%);
+}
+
+body[data-theme="2"] h1, 
+body[data-theme="2"] h2, 
+body[data-theme="2"] h3,
+body[data-theme="2"] .btn {
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 300;
+  letter-spacing: 2px;
+}
+
+body[data-theme="2"] .logo {
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: var(--text-primary);
+  letter-spacing: 8px;
+  text-transform: uppercase;
+}
+
+body[data-theme="2"] .logo::after {
+  content: '';
+  display: block;
+  width: 40px;
+  height: 1px;
+  background: var(--accent);
+  margin: 20px auto;
+}
+
+body[data-theme="2"] .btn {
+  background: transparent;
+  border: 1px solid var(--text-primary);
+  color: var(--text-primary);
+}
+
+body[data-theme="2"] .btn:hover {
+  background: var(--text-primary);
+  color: var(--bg-primary);
+  box-shadow: 0 0 30px rgba(220, 215, 206, 0.2);
+}
+
+body[data-theme="2"] .card {
+  border: 1px solid rgba(220, 215, 206, 0.2);
+}
+
+body[data-theme="2"] .card.white-card {
+  color: var(--bg-primary);
+}
+
+body[data-theme="2"] .card.white-card.selected {
+  background: var(--bg-primary);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 40px rgba(128, 0, 0, 0.2);
+}
+
+body[data-theme="2"] input {
+  background: transparent;
+  border: 1px solid var(--text-muted);
+  border-radius: 0;
+}
+
+body[data-theme="2"] #theme-select {
+  font-family: 'Cormorant Garamond', serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--text-primary);
+}
+
+body[data-theme="2"] .divider { color: var(--text-secondary); font-family: 'Cormorant Garamond'; letter-spacing: 4px; }
+body[data-theme="2"] .divider::before, body[data-theme="2"] .divider::after { border-bottom: 1px solid var(--text-muted); }
+
+
+/* THEME 3: HYPER-POP Y2K */
+body[data-theme="3"] {
+  --bg-primary: #ff00ff;
+  --bg-secondary: #00ffff;
+  --bg-tertiary: #ffff00;
+  --text-primary: #ffffff;
+  --text-secondary: #000000;
+  --text-muted: #000000;
+  --accent: #00ff00;
+  --accent-hover: #00cc00;
+  --card-white: #ffffff;
+  --card-black: #000000;
+  
+  --border-radius: 20px;
+  --shadow-sm: 5px 5px 0px #ffff00;
+  --shadow-md: 10px 10px 0px #ffff00;
+  --shadow-lg: 15px 15px 0px #00ff00;
+  
+  font-family: 'Comic Neue', cursive;
+  font-weight: 700;
+  background-image: linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000), 
+                    linear-gradient(45deg, #000 25%, transparent 25%, transparent 75%, #000 75%, #000);
+  background-size: 20px 20px;
+  background-position: 0 0, 10px 10px;
+}
+
+body[data-theme="3"] .lobby-code-display,
+body[data-theme="3"] .timer-display {
+  color: #000;
+}
+
+body[data-theme="3"] .logo {
+  font-family: 'Rubik Glitch', system-ui;
+  background: none;
+  -webkit-text-fill-color: initial;
+  color: var(--accent);
+  text-shadow: 4px 4px 0px var(--bg-secondary), -4px -4px 0px var(--bg-primary);
+  animation: glitch 1s linear infinite;
+  text-transform: uppercase;
+}
+
+body[data-theme="3"] h2, 
+body[data-theme="3"] h3, 
+body[data-theme="3"] label,
+body[data-theme="3"] .subtitle {
+  font-family: 'Silkscreen', monospace;
+  color: #000;
+  background: var(--bg-secondary);
+  padding: 4px;
+  display: inline-block;
+  margin-bottom: 5px;
+}
+
+body[data-theme="3"] .btn,
+body[data-theme="3"] .card,
+body[data-theme="3"] .player-item,
+body[data-theme="3"] input,
+body[data-theme="3"] .modal,
+body[data-theme="3"] .toast {
+  border: 6px solid #000000;
+  box-shadow: var(--shadow-md);
+  color: #000;
+}
+
+body[data-theme="3"] .btn {
+  font-family: 'Rubik Glitch', system-ui;
+  background: var(--bg-tertiary);
+  font-size: 1.5rem;
+  border-radius: 40px;
+}
+
+body[data-theme="3"] .btn:hover {
+  background: var(--bg-secondary);
+  transform: translate(-5px, -5px);
+  box-shadow: 15px 15px 0px var(--accent);
+}
+
+body[data-theme="3"] .card.black-card {
+  color: var(--card-white);
+  box-shadow: 15px 15px 0px var(--accent);
+  transform: rotate(3deg);
+}
+
+body[data-theme="3"] .card.white-card {
+  box-shadow: 15px 15px 0px var(--bg-secondary);
+}
+
+body[data-theme="3"] .card.white-card:hover {
+  transform: scale(1.1) rotate(5deg) translateY(-20px);
+  box-shadow: 20px 20px 0px var(--bg-primary), 25px 25px 0px var(--bg-tertiary);
+  z-index: 50;
+}
+
+body[data-theme="3"] .card.white-card.selected {
+  background: var(--accent);
+  box-shadow: 15px 15px 0px var(--bg-primary);
+  border-color: var(--bg-secondary);
+  animation: pulse 1s infinite alternate;
+}
+
+body[data-theme="3"] #theme-select {
+  font-family: 'Silkscreen', monospace;
+  background: var(--bg-tertiary);
+  color: #000;
+  border: 4px solid #000;
+  box-shadow: 5px 5px 0px #000;
+}
+
+@keyframes glitch {
+  2%, 64% { transform: translate(2px,0) skew(0deg); }
+  4%, 60% { transform: translate(-2px,0) skew(0deg); }
+  62% { transform: translate(0,0) skew(5deg); }
+}
+
+body[data-theme="3"], body[data-theme="3"] .btn, body[data-theme="3"] .card {
+  cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="hotpink" stroke="black" stroke-width="2" d="M12 2l3 7h7l-5.5 4.5 2 7-6-4.5-6 4.5 2-7-5.5-4.5h7z"/></svg>'), auto !important;
+}
+
+body[data-theme="3"] .divider { color: var(--text-primary); background: var(--text-secondary); padding: 4px; font-family: 'Silkscreen'; border: 4px solid #000; box-shadow: 5px 5px 0px #000; align-self: center; }
+body[data-theme="3"] .divider::before, body[data-theme="3"] .divider::after { display: none; }

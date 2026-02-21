@@ -1,5 +1,21 @@
 // Cards Against Humanity Online - Frontend
 
+// Theme Switcher Logic
+const savedTheme = localStorage.getItem('cah-theme') || '1';
+document.body.setAttribute('data-theme', savedTheme);
+
+document.addEventListener('DOMContentLoaded', () => {
+  const select = document.getElementById('theme-select');
+  if (select) {
+    select.value = savedTheme;
+    select.addEventListener('change', (e) => {
+      const newTheme = e.target.value;
+      document.body.setAttribute('data-theme', newTheme);
+      localStorage.setItem('cah-theme', newTheme);
+    });
+  }
+});
+
 // Socket.io connection
 const socket = io();
 
