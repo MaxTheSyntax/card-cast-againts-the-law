@@ -15,7 +15,8 @@ let gameState = {
   settings: {
     roundTime: 60,
     judgeTime: 30,
-    scoreLimit: 500,
+    scoreLimit: 10,
+    roundLimit: 0,
     handSize: 10
   }
 };
@@ -82,6 +83,7 @@ const elements = {
   settingRoundTime: document.getElementById('setting-round-time'),
   settingJudgeTime: document.getElementById('setting-judge-time'),
   settingScoreLimit: document.getElementById('setting-score-limit'),
+  settingRoundLimit: document.getElementById('setting-round-limit'),
   settingHandSize: document.getElementById('setting-hand-size'),
   
   // Loading
@@ -114,11 +116,31 @@ function showLoading(show = true) {
 }
 
 function copyToClipboard(text) {
-  navigator.clipboard.writeText(text).then(() => {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Link copied to clipboard!', 'success');
+    }).catch(() => {
+      fallbackCopy(text);
+    });
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const textarea = document.createElement('textarea');
+  textarea.value = text;
+  textarea.style.position = 'fixed';
+  textarea.style.opacity = '0';
+  document.body.appendChild(textarea);
+  textarea.select();
+  try {
+    document.execCommand('copy');
     showToast('Link copied to clipboard!', 'success');
-  }).catch(() => {
+  } catch (e) {
     showToast('Failed to copy link', 'error');
-  });
+  }
+  document.body.removeChild(textarea);
 }
 
 function generatePlayerColor(name) {
@@ -153,12 +175,7 @@ function renderBlackCard(card) {
 
 function renderWhiteCard(card, isSelected = false, showWatermark = false) {
   const watermark = card.deck || '';
-  return `
-    <div class="white-card ${isSelected ? 'selected' : ''}" data-card-id="${card.id}">
-      <div class="white-card-text">${card.text.replace(/\n/g, '<br>')}</div>
-      ${showWatermark ? `<div class="white-card-watermark">${watermark}</div>` : ''}
-    </div>
-  `;
+  return `<div class="white-card ${isSelected ? 'selected' : ''}" data-card-id="${card.id}"><div class="white-card-text">${card.text.replace(/\n/g, '<br>')}</div>${showWatermark ? `<div class="white-card-watermark">${watermark}</div>` : ''}</div>`;
 }
 
 function updateHand() {
@@ -273,24 +290,23 @@ function updateGameUI() {
   const state = gameState.lobbyState;
   if (!state) return;
   
-  // Update round number
-  elements.roundNumber.textContent = state.currentRound;
+  const roundLimit = gameState.settings.roundLimit;
+  if (roundLimit > 0) {
+    elements.roundNumber.textContent = `${state.currentRound}/${roundLimit}`;
+  } else {
+    elements.roundNumber.textContent = state.currentRound;
+  }
   
-  // Update judge
   elements.judgeName.textContent = state.players.find(p => p.id === state.currentJudge)?.name || '---';
   gameState.isJudge = state.currentJudge === gameState.playerId;
   
-  // Update black card
   renderBlackCard(state.currentBlackCard);
   
-  // Update classes
   document.body.classList.toggle('is-judge', gameState.isJudge);
   document.body.classList.toggle('is-host', gameState.isHost);
   
-  // Update played cards area
   updatePlayedCardsArea();
   
-  // Update scoreboard
   updateScoreboard();
 }
 
@@ -298,39 +314,49 @@ function updatePlayedCardsArea() {
   const state = gameState.lobbyState;
   if (!state) return;
   
-  if (state.gameState === 'judging' || state.gameState === 'round_end') {
-    // Show played cards
-    elements.playedCardsTitle.textContent = 'All cards have been played!';
-    elements.playedCardsContainer.innerHTML = '';
+  if (state.gameState === 'judging') {
+    elements.playedCardsArea.style.display = 'none';
     
-    if (state.playedCards) {
-      state.playedCards.forEach((cards, index) => {
-        cards.forEach(card => {
-          const cardEl = document.createElement('div');
-          cardEl.innerHTML = renderWhiteCard(card, false, false);
-          elements.playedCardsContainer.appendChild(cardEl.firstChild);
-        });
-      });
-    }
-    
-    // If judge, show judge panel
-    if (gameState.isJudge && state.gameState === 'judging') {
+    if (gameState.isJudge) {
       elements.judgePanel.classList.add('active');
       renderJudgePanel();
+    } else {
+      elements.judgePanel.classList.remove('active');
     }
+  } else if (state.gameState === 'round_end') {
+    elements.playedCardsArea.style.display = 'block';
+    elements.playedCardsTitle.textContent = 'Winner selected!';
+    elements.playedCardsContainer.innerHTML = '';
+    
+    if (state.playedCards && Array.isArray(state.playedCards)) {
+      state.playedCards.forEach((cards) => {
+        if (Array.isArray(cards)) {
+          cards.forEach(card => {
+            const wrapper = document.createElement('div');
+            wrapper.innerHTML = renderWhiteCard(card, false, false);
+            const cardEl = wrapper.firstElementChild;
+            if (cardEl) {
+              elements.playedCardsContainer.appendChild(cardEl);
+            }
+          });
+        }
+      });
+    }
+    elements.judgePanel.classList.remove('active');
   } else if (state.gameState === 'playing') {
+    elements.playedCardsArea.style.display = 'block';
     const activePlayers = state.players.filter(p => p.id !== state.currentJudge);
     const playedCount = activePlayers.filter(p => p.hasPlayed).length;
     elements.playedCardsTitle.textContent = `${playedCount}/${activePlayers.length} players have played`;
     elements.playedCardsContainer.innerHTML = '';
     
-    // Show placeholder cards
     for (let i = 0; i < playedCount; i++) {
       const placeholder = document.createElement('div');
       placeholder.className = 'white-card';
       placeholder.innerHTML = '<div class="white-card-text">?</div>';
       elements.playedCardsContainer.appendChild(placeholder);
     }
+    elements.judgePanel.classList.remove('active');
   }
 }
 
@@ -338,23 +364,26 @@ function renderJudgePanel() {
   const state = gameState.lobbyState;
   if (!state?.playedCards) return;
   
-  // Shuffle played cards for judge
   const shuffledCards = [...state.playedCards].sort(() => Math.random() - 0.5);
   
   elements.judgeCardsContainer.innerHTML = '';
   
   shuffledCards.forEach(cards => {
+    if (!Array.isArray(cards)) return;
     const cardGroup = document.createElement('div');
     cardGroup.className = 'judge-card-group';
     cardGroup.dataset.cardIds = cards.map(c => c.id).join(',');
     
     cards.forEach(card => {
-      const cardEl = document.createElement('div');
-      cardEl.innerHTML = renderWhiteCard(card, false, false);
-      cardEl.firstChild.addEventListener('click', () => {
-        socket.emit('select-winner', { cardIds: cards.map(c => c.id) });
-      });
-      cardGroup.appendChild(cardEl.firstChild);
+      const wrapper = document.createElement('div');
+      wrapper.innerHTML = renderWhiteCard(card, false, false);
+      const cardEl = wrapper.firstElementChild;
+      if (cardEl) {
+        cardEl.addEventListener('click', () => {
+          socket.emit('select-winner', { cardIds: cards.map(c => c.id) });
+        });
+        cardGroup.appendChild(cardEl);
+      }
     });
     
     elements.judgeCardsContainer.appendChild(cardGroup);
@@ -363,15 +392,17 @@ function renderJudgePanel() {
 
 function showRoundWinner(data) {
   elements.winnerAnnouncement.textContent = '🎉 Winner! 🎉';
-  elements.winnerName.textContent = `${data.winner.name} +100 points!`;
+  elements.winnerName.textContent = `${data.winner.name} +1 point!`;
   
-  // Show winning cards
   elements.winningCards.innerHTML = '';
   data.cards.forEach(card => {
-    const cardEl = document.createElement('div');
-    cardEl.innerHTML = renderWhiteCard(card, false, false);
-    cardEl.firstChild.classList.add('winner');
-    elements.winningCards.appendChild(cardEl.firstChild);
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = renderWhiteCard(card, false, false);
+    const cardEl = wrapper.firstElementChild;
+    if (cardEl) {
+      cardEl.classList.add('winner');
+      elements.winningCards.appendChild(cardEl);
+    }
   });
   
   elements.roundEndOverlay.classList.add('active');
@@ -502,6 +533,7 @@ elements.settingsBtn.addEventListener('click', () => {
   elements.settingRoundTime.value = gameState.settings.roundTime;
   elements.settingJudgeTime.value = gameState.settings.judgeTime;
   elements.settingScoreLimit.value = gameState.settings.scoreLimit;
+  elements.settingRoundLimit.value = gameState.settings.roundLimit;
   elements.settingHandSize.value = gameState.settings.handSize;
   elements.settingsModal.classList.add('active');
 });
@@ -510,6 +542,7 @@ elements.gameSettingsBtn.addEventListener('click', () => {
   elements.settingRoundTime.value = gameState.settings.roundTime;
   elements.settingJudgeTime.value = gameState.settings.judgeTime;
   elements.settingScoreLimit.value = gameState.settings.scoreLimit;
+  elements.settingRoundLimit.value = gameState.settings.roundLimit;
   elements.settingHandSize.value = gameState.settings.handSize;
   elements.settingsModal.classList.add('active');
 });
@@ -523,6 +556,7 @@ elements.saveSettingsBtn.addEventListener('click', () => {
     roundTime: parseInt(elements.settingRoundTime.value),
     judgeTime: parseInt(elements.settingJudgeTime.value),
     scoreLimit: parseInt(elements.settingScoreLimit.value),
+    roundLimit: parseInt(elements.settingRoundLimit.value),
     handSize: parseInt(elements.settingHandSize.value)
   };
   
@@ -693,9 +727,16 @@ socket.on('deck-removed', (data) => {
   showToast('Deck removed', 'success');
 });
 
-socket.on('settings-updated', (settings) => {
-  gameState.settings = settings;
-  showToast('Settings updated!', 'success');
+socket.on('settings-updated', (data) => {
+  gameState.settings = data.settings || data;
+  if (data.changes && data.changes.length > 0) {
+    const msg = data.midRound 
+      ? `Settings changed: ${data.changes.join(', ')}`
+      : 'Settings updated!';
+    showToast(msg, 'warning');
+  } else {
+    showToast('Settings updated!', 'success');
+  }
 });
 
 socket.on('game-started', (data) => {
@@ -719,12 +760,18 @@ socket.on('cards-played', (data) => {
 
 socket.on('judging-phase', (data) => {
   gameState.lobbyState = data;
+  document.body.classList.remove('has-played');
   updateGameUI();
   showToast('Judging time!', 'warning');
 });
 
+socket.on('round-skipped', (data) => {
+  showToast(data.message, 'warning');
+});
+
 socket.on('round-winner', (data) => {
   gameState.lobbyState = { ...gameState.lobbyState, gameState: 'round_end' };
+  elements.judgePanel.classList.remove('active');
   showRoundWinner(data);
 });
 

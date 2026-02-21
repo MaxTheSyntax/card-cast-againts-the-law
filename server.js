@@ -27,9 +27,10 @@ const GAME_STATES = {
 
 // Default settings
 const DEFAULT_SETTINGS = {
-  roundTime: 60, // seconds
-  judgeTime: 30, // seconds
+  roundTime: 60,
+  judgeTime: 30,
   scoreLimit: 10,
+  roundLimit: 0,
   handSize: 10,
   spectatorMode: false
 };
@@ -336,7 +337,7 @@ class Lobby {
     }
 
     const winner = this.players.get(winnerId);
-    winner.score += 100;
+    winner.score += 1;
 
     this.gameState = GAME_STATES.ROUND_END;
 
@@ -344,6 +345,10 @@ class Lobby {
   }
 
   checkGameOver() {
+    if (this.settings.roundLimit > 0 && this.currentRound >= this.settings.roundLimit) {
+      this.gameState = GAME_STATES.GAME_OVER;
+      return true;
+    }
     for (const player of this.players.values()) {
       if (player.score >= this.settings.scoreLimit) {
         this.gameState = GAME_STATES.GAME_OVER;
@@ -577,8 +582,39 @@ io.on('connection', (socket) => {
       return;
     }
 
+    const oldSettings = { ...lobby.settings };
     Object.assign(lobby.settings, data);
-    io.to(lobby.code).emit('settings-updated', lobby.settings);
+    
+    const changes = [];
+    if (oldSettings.roundTime !== lobby.settings.roundTime) {
+      changes.push(`Round time: ${lobby.settings.roundTime}s`);
+    }
+    if (oldSettings.judgeTime !== lobby.settings.judgeTime) {
+      changes.push(`Judge time: ${lobby.settings.judgeTime}s`);
+    }
+    if (oldSettings.scoreLimit !== lobby.settings.scoreLimit) {
+      changes.push(`Score limit: ${lobby.settings.scoreLimit}`);
+    }
+    if (oldSettings.roundLimit !== lobby.settings.roundLimit) {
+      changes.push(`Round limit: ${lobby.settings.roundLimit || 'unlimited'}`);
+    }
+    if (oldSettings.handSize !== lobby.settings.handSize) {
+      changes.push(`Hand size: ${lobby.settings.handSize}`);
+    }
+
+    if (lobby.gameState === GAME_STATES.PLAYING && lobby.roundTimer) {
+      clearInterval(lobby.roundTimer);
+      startRoundTimer(lobby, lobby.settings.roundTime);
+    } else if (lobby.gameState === GAME_STATES.JUDGING && lobby.judgeTimer) {
+      clearInterval(lobby.judgeTimer);
+      startJudgeTimer(lobby, lobby.settings.judgeTime);
+    }
+
+    io.to(lobby.code).emit('settings-updated', { 
+      settings: lobby.settings, 
+      changes,
+      midRound: lobby.gameState === GAME_STATES.PLAYING || lobby.gameState === GAME_STATES.JUDGING
+    });
     io.to(lobby.code).emit('lobby-updated', lobby.getPublicState());
   });
 
@@ -819,9 +855,12 @@ io.on('connection', (socket) => {
     }
   });
 
-  // Timer functions
-  function startRoundTimer(lobby) {
-    let timeLeft = lobby.settings.roundTime;
+  function startRoundTimer(lobby, initialTime = null) {
+    if (lobby.roundTimer) {
+      clearInterval(lobby.roundTimer);
+    }
+    
+    let timeLeft = initialTime !== null ? initialTime : lobby.settings.roundTime;
     
     io.to(lobby.code).emit('timer-update', { type: 'round', timeLeft });
     
@@ -831,19 +870,43 @@ io.on('connection', (socket) => {
       
       if (timeLeft <= 0) {
         clearInterval(lobby.roundTimer);
+        lobby.roundTimer = null;
         
-        // Force end round - players who haven't played are skipped
         if (lobby.gameState === GAME_STATES.PLAYING) {
-          lobby.startJudging();
-          io.to(lobby.code).emit('judging-phase', lobby.getPublicState());
-          startJudgeTimer(lobby);
+          if (lobby.playedCards.size > 0) {
+            lobby.startJudging();
+            io.to(lobby.code).emit('judging-phase', lobby.getPublicState());
+            startJudgeTimer(lobby);
+          } else {
+            io.to(lobby.code).emit('round-skipped', { message: 'No one played cards!' });
+            setTimeout(() => {
+              if (lobby.gameState === GAME_STATES.PLAYING) {
+                lobby.startNewRound();
+                io.to(lobby.code).emit('new-round', lobby.getPublicState());
+                for (const [playerId, player] of lobby.players) {
+                  if (player.isConnected && playerId !== lobby.currentJudge) {
+                    const sockets = Array.from(playerSockets.entries())
+                      .filter(([_, info]) => info.lobbyCode === lobby.code && info.playerId === playerId);
+                    sockets.forEach(([sockId]) => {
+                      io.to(sockId).emit('hand-updated', player.hand);
+                    });
+                  }
+                }
+                startRoundTimer(lobby);
+              }
+            }, 3000);
+          }
         }
       }
     }, 1000);
   }
 
-  function startJudgeTimer(lobby) {
-    let timeLeft = lobby.settings.judgeTime;
+  function startJudgeTimer(lobby, initialTime = null) {
+    if (lobby.judgeTimer) {
+      clearInterval(lobby.judgeTimer);
+    }
+    
+    let timeLeft = initialTime !== null ? initialTime : lobby.settings.judgeTime;
     
     io.to(lobby.code).emit('timer-update', { type: 'judge', timeLeft });
     
@@ -853,8 +916,8 @@ io.on('connection', (socket) => {
       
       if (timeLeft <= 0) {
         clearInterval(lobby.judgeTimer);
+        lobby.judgeTimer = null;
         
-        // Auto-select random winner if judge doesn't choose
         if (lobby.gameState === GAME_STATES.JUDGING && lobby.playedCards.size > 0) {
           const entries = Array.from(lobby.playedCards.entries());
           const [winnerId, cards] = entries[Math.floor(Math.random() * entries.length)];
