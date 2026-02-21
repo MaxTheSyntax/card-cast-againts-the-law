@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cards Against Humanity Online</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Toast Notification -->
+  <div id="toast-container"></div>
+
+  <!-- Main Menu Screen -->
+  <div id="menu-screen" class="screen active">
+    <div class="container">
+      <div class="logo-container">
+        <h1 class="logo">Cards Against<br>Humanity</h1>
+        <p class="subtitle">Online Multiplayer</p>
+      </div>
+      
+      <div class="menu-form">
+        <div class="input-group">
+          <label for="username-input">Your Name</label>
+          <input type="text" id="username-input" placeholder="Enter your name" maxlength="20" autocomplete="off">
+        </div>
+        
+        <div class="menu-buttons">
+          <button id="create-lobby-btn" class="btn btn-primary btn-large">
+            <span class="btn-text">Create Lobby</span>
+            <span class="btn-icon">+</span>
+          </button>
+          
+          <div class="join-section">
+            <div class="input-group">
+              <label for="lobby-code-input">Lobby Code</label>
+              <input type="text" id="lobby-code-input" placeholder="ABCD" maxlength="4" autocomplete="off">
+            </div>
+            <button id="join-lobby-btn" class="btn btn-secondary">
+              <span class="btn-text">Join Game</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lobby Screen -->
+  <div id="lobby-screen" class="screen">
+    <div class="container">
+      <div class="lobby-header">
+        <div class="lobby-info">
+          <h2>Lobby</h2>
+          <div class="lobby-code-display">
+            <span id="lobby-code-text">XXXX</span>
+            <button id="copy-link-btn" class="btn btn-small btn-icon-only" title="Copy Link">
+              <svg viewBox="0 0 24 24" width="20" height="20"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="lobby-actions">
+          <button id="settings-btn" class="btn btn-secondary btn-small">
+            <span>⚙️ Settings</span>
+          </button>
+          <button id="start-game-btn" class="btn btn-primary btn-small host-only">
+            <span>Start Game</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="lobby-content">
+        <div class="players-section">
+          <h3>Players</h3>
+          <div id="players-list" class="players-list"></div>
+        </div>
+
+        <div class="decks-section">
+          <h3>Card Decks</h3>
+          <div class="deck-input host-only">
+            <input type="text" id="deck-code-input" placeholder="Enter deck code (e.g., A5B2C)" maxlength="10">
+            <button id="add-deck-btn" class="btn btn-primary btn-small">Add Deck</button>
+          </div>
+          <div id="decks-list" class="decks-list"></div>
+          <p class="deck-hint">Get deck codes from <a href="https://www.cardcastgame.com" target="_blank">Cardcast</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="game-screen" class="screen">
+    <div class="game-container">
+      <!-- Top Bar -->
+      <div class="game-top-bar">
+        <div class="game-info">
+          <span class="round-indicator">Round <span id="round-number">1</span></span>
+          <div class="timer-display" id="timer-display">
+            <span id="timer-icon">⏱️</span>
+            <span id="timer-value">60</span>
+          </div>
+        </div>
+        <div class="game-actions">
+          <button id="game-settings-btn" class="btn btn-secondary btn-small">⚙️</button>
+          <button id="leave-game-btn" class="btn btn-danger btn-small">Leave</button>
+        </div>
+      </div>
+
+      <!-- Scoreboard -->
+      <div class="scoreboard" id="scoreboard">
+        <div class="scoreboard-toggle" id="scoreboard-toggle">
+          <span>🏆 Scores</span>
+        </div>
+        <div class="scoreboard-content" id="scoreboard-content"></div>
+      </div>
+
+      <!-- Black Card Area -->
+      <div class="black-card-area">
+        <div id="black-card" class="card black-card"></div>
+        <div class="judge-indicator">
+          <span>Judge: </span>
+          <span id="judge-name">---</span>
+        </div>
+      </div>
+
+      <!-- Played Cards Area -->
+      <div class="played-cards-area" id="played-cards-area">
+        <h3 id="played-cards-title">Waiting for players...</h3>
+        <div id="played-cards-container" class="played-cards-container"></div>
+      </div>
+
+      <!-- Hand Area -->
+      <div class="hand-area" id="hand-area">
+        <div class="hand-header">
+          <span>Your Hand</span>
+          <span id="cards-needed">Select cards: 0/0</span>
+        </div>
+        <div id="hand-container" class="hand-container"></div>
+        <div class="hand-actions">
+          <button id="clear-selection-btn" class="btn btn-secondary">Clear</button>
+          <button id="play-cards-btn" class="btn btn-primary">Play Cards</button>
+        </div>
+      </div>
+
+      <!-- Judge Panel -->
+      <div class="judge-panel" id="judge-panel">
+        <h3>Choose the Winner</h3>
+        <div id="judge-cards-container" class="judge-cards-container"></div>
+      </div>
+
+      <!-- Round End Overlay -->
+      <div class="round-end-overlay" id="round-end-overlay">
+        <div class="round-end-content">
+          <h2 id="winner-announcement">Winner!</h2>
+          <div id="winning-cards" class="winning-cards"></div>
+          <p id="winner-name" class="winner-name"></p>
+          <button id="next-round-btn" class="btn btn-primary btn-large host-only">Next Round</button>
+        </div>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div class="game-over-overlay" id="game-over-overlay">
+        <div class="game-over-content">
+          <h1>🎉 Game Over! 🎉</h1>
+          <div id="final-scores"></div>
+          <div class="winner-celebration">
+            <h2 id="game-winner"></h2>
+          </div>
+          <button id="play-again-btn" class="btn btn-primary btn-large host-only">Play Again</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>Game Settings</h2>
+        <button class="modal-close" id="close-settings">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div class="setting-group">
+          <label for="setting-round-time">Round Time (seconds)</label>
+          <input type="number" id="setting-round-time" min="30" max="180" value="60">
+        </div>
+        <div class="setting-group">
+          <label for="setting-judge-time">Judge Time (seconds)</label>
+          <input type="number" id="setting-judge-time" min="15" max="90" value="30">
+        </div>
+        <div class="setting-group">
+          <label for="setting-score-limit">Score Limit</label>
+          <input type="number" id="setting-score-limit" min="100" max="1000" step="100" value="500">
+        </div>
+        <div class="setting-group">
+          <label for="setting-hand-size">Cards in Hand</label>
+          <input type="number" id="setting-hand-size" min="5" max="15" value="10">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="save-settings-btn" class="btn btn-primary">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loading-overlay">
+    <div class="loading-spinner"></div>
+    <p>Loading...</p>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
